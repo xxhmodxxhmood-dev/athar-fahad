@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>تدقيق المصحف</title><pre id="out">فحص المصادر</pre><script>
+async function verify(){
+const get=async u=>{let r=await fetch(u);out.textContent+='\n'+r.status+' '+u;return r.json()}
+let [a,b]=await Promise.all([get('https://api.alquran.cloud/v1/quran/quran-uthmani'),get('https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json')])
+a=a.data.surahs
+const hash=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(x))))).map(v=>v.toString(16).padStart(2,'0')).join('')
+let A=a.flatMap(x=>x.ayahs.map(v=>[x.number,v.numberInSurah,v.number,v.page,v.juz,v.hizbQuarter,v.text])),B=b.flatMap(x=>x.verses.map(v=>[x.id,v.id,v.text]))
+out.textContent+='\n'+A.length+' '+await hash(A)+'\n'+B.length+' '+await hash(B)
+let norm=x=>x.normalize('NFD').replace(/[\p{M}\sـ\u06d6-\u06ed]/gu,'').replace(/ٱ/g,'ا')
+let diff=[],exact=0,bs=0
+for(let [i,[s,n,t]] of B.entries()){let v=A[i],u=v[6];if(v[0]!=s||v[1]!=n)throw Error(i);if(t===u)exact++;if(n===1&&s!==1&&s!==9){u=u.split(' ').slice(4).join(' ');bs++}if(norm(t)!==norm(u))diff.push([s,n,norm(t).slice(0,28),norm(u).slice(0,28)])}
+out.textContent+='\nexact '+exact+' bs '+bs+' diff '+diff.length+' '+JSON.stringify(diff.slice(0,8))}
+verify().catch(e=>out.textContent+=e)
+</script>
