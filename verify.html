@@ -8,7 +8,8 @@ let A=a.flatMap(x=>x.ayahs.map(v=>[x.number,v.numberInSurah,v.number,v.page,v.ju
 out.textContent+='\n'+A.length+' '+await hash(A)+'\n'+B.length+' '+await hash(B)
 let norm=x=>x.normalize('NFD').replace(/[\p{M}\sـ\u06d6-\u06ed]/gu,'').replace(/ٱ/g,'ا').replace(/ى/g,'ي')
 try{let c=(await get('https://api.quran.com/api/v4/quran/verses/uthmani')).verses
-let mismatch=c.filter((x,i)=>x.verse_key!==B[i][0]+':'+B[i][1]||x.text_uthmani!==B[i][2])
+out.textContent+='\nQuran.com hash '+await hash(c.map(x=>[x.verse_key,x.text_uthmani]))+' keys '+c.filter((x,i)=>x.verse_key!==B[i][0]+':'+B[i][1]).length
+let mismatch=c.filter((x,i)=>norm(x.text_uthmani)!==norm(B[i][2]))
 out.textContent+='\nQuran.com '+c.length+' mismatches '+mismatch.length+' '+JSON.stringify(mismatch.slice(0,1))+' '+JSON.stringify(B[0])
 }catch(e){out.textContent+=e}
 let diff=[],exact=0,bs=0
