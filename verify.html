@@ -6,7 +6,11 @@ a=a.data.surahs
 const hash=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(x))))).map(v=>v.toString(16).padStart(2,'0')).join('')
 let A=a.flatMap(x=>x.ayahs.map(v=>[x.number,v.numberInSurah,v.number,v.page,v.juz,v.hizbQuarter,v.text])),B=b.flatMap(x=>x.verses.map(v=>[x.id,v.id,v.text]))
 out.textContent+='\n'+A.length+' '+await hash(A)+'\n'+B.length+' '+await hash(B)
-let norm=x=>x.normalize('NFD').replace(/[\p{M}\sـ\u06d6-\u06ed]/gu,'').replace(/ٱ/g,'ا')
+let norm=x=>x.normalize('NFD').replace(/[\p{M}\sـ\u06d6-\u06ed]/gu,'').replace(/ٱ/g,'ا').replace(/ى/g,'ي')
+try{let c=(await get('https://api.quran.com/api/v4/quran/verses/uthmani')).verses
+let mismatch=c.filter((x,i)=>x.verse_key!==B[i][0]+':'+B[i][1]||x.text_uthmani!==B[i][2])
+out.textContent+='\nQuran.com '+c.length+' mismatches '+mismatch.length+' '+JSON.stringify(mismatch.slice(0,1))+' '+JSON.stringify(B[0])
+}catch(e){out.textContent+=e}
 let diff=[],exact=0,bs=0
 for(let [i,[s,n,t]] of B.entries()){let v=A[i],u=v[6];if(v[0]!=s||v[1]!=n)throw Error(i);if(t===u)exact++;if(n===1&&s!==1&&s!==9){u=u.split(' ').slice(4).join(' ');bs++}if(norm(t)!==norm(u))diff.push([s,n,norm(t).slice(0,28),norm(u).slice(0,28)])}
 out.textContent+='\nexact '+exact+' bs '+bs+' diff '+diff.length+' '+JSON.stringify(diff.slice(0,8))}
