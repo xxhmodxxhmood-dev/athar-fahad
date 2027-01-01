@@ -1,3 +1,4 @@
-const key='athar-1'
-self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','index.html','app.js','192.png','512.png','app.webmanifest'])))
-self.onfetch=e=>{let r=e.request,u=new URL(r.url);if(r.method!='GET'||!(u.origin===location.origin||u.hostname==='api.alquran.cloud'||u.pathname.includes('/adhan@')))return;e.respondWith(caches.open(key).then(async c=>{let a=await c.match(r);if(a)return a;let res=await fetch(r);if(res.ok&&(!u.hostname.includes('alquran')||(await res.clone().json()).data?.surahs?.length===114))await c.put(r,res.clone());return res}))}
+const key='athar-verified-3'
+self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','index.html','app.js','192.png','512.png','app.webmanifest'].map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))
+self.onactivate=e=>e.waitUntil(caches.delete('athar-1').then(()=>self.clients.claim()))
+self.onfetch=e=>{let r=e.request,u=new URL(r.url);if(r.method!=='GET'||!(u.href.startsWith(self.registration.scope)||u.pathname.includes('/adhan@'))||u.pathname.endsWith('verify.html'))return;e.respondWith(caches.open(key).then(async c=>{try{let res=await fetch(r);if(res.ok)await c.put(r,res.clone());return res}catch{return await c.match(r,{ignoreSearch:true})||Response.error()}}))}
